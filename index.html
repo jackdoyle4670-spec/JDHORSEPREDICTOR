@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horse Racing Predictor with Odds</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f7f7f7; padding: 20px; }
+  h1, h2 { text-align: center; }
+  .race { background: #fff; padding: 15px; margin: 20px auto; max-width: 700px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  th, td { padding: 8px; text-align: center; border-bottom: 1px solid #ddd; }
+  button { padding: 10px 15px; background: #2c7be5; color: #fff; border: none; border-radius: 6px; cursor: pointer; margin: 5px; }
+  button:hover { background: #1a5bb8; }
+  .highlight { background: #ffeaa7; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Horse Racing Predictor with Odds</h1>
+<div id="races"></div>
+<div style="text-align:center;">
+  <button onclick="predictAllRaces()">Predict All Races</button>
+</div>
+
+<script>
+  // Race data including odds (lower odds = higher probability in betting terms)
+  const races = [
+    {
+      name: "Derby Race 1",
+      horses: [
+        { name: "Lightning Bolt", wins: 5, jockey: 7, odds: 2.5 },
+        { name: "Thunder Hoof", wins: 3, jockey: 10, odds: 3.0 },
+        { name: "Silver Streak", wins: 6, jockey: 6, odds: 2.0 },
+        { name: "Golden Mane", wins: 2, jockey: 8, odds: 5.0 }
+      ]
+    },
+    {
+      name: "Derby Race 2",
+      horses: [
+        { name: "Rapid Fire", wins: 4, jockey: 8, odds: 3.5 },
+        { name: "Storm Rider", wins: 7, jockey: 5, odds: 2.2 },
+        { name: "Night Shadow", wins: 3, jockey: 9, odds: 4.0 },
+        { name: "Wind Chaser", wins: 5, jockey: 6, odds: 3.0 }
+      ]
+    },
+    {
+      name: "Derby Race 3",
+      horses: [
+        { name: "Silver Arrow", wins: 6, jockey: 7, odds: 2.8 },
+        { name: "Blaze Runner", wins: 5, jockey: 8, odds: 3.1 },
+        { name: "Golden Flash", wins: 4, jockey: 9, odds: 3.5 },
+        { name: "Storm Chaser", wins: 3, jockey: 10, odds: 4.2 }
+      ]
+    }
+  ];
+
+  // Prediction function: weighted score
+  function predictHorse(horses) {
+    horses.forEach(h => {
+      // Lower odds = higher weight (invert odds)
+      const oddsWeight = 10 / h.odds; // scale factor
+      h.score = h.wins * 0.5 + h.jockey * 0.3 + oddsWeight * 0.2;
+    });
+    horses.sort((a,b) => b.score - a.score);
+    return horses[0];
+  }
+
+  function renderRaces() {
+    const container = document.getElementById("races");
+    container.innerHTML = "";
+    races.forEach((race, index) => {
+      const div = document.createElement("div");
+      div.className = "race";
+      div.innerHTML = `
+        <h2>${race.name}</h2>
+        <table>
+          <tr><th>Horse</th><th>Wins</th><th>Jockey Exp.</th><th>Odds</th></tr>
+          ${race.horses.map(h => `
+            <tr>
+              <td>${h.name}</td>
+              <td>${h.wins}</td>
+              <td>${h.jockey}</td>
+              <td>${h.odds}</td>
+            </tr>`).join("")}
+        </table>
+        <button onclick="showPrediction(${index})">Predict Winner</button>
+        <p id="prediction-${index}"></p>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function showPrediction(raceIndex) {
+    const race = races[raceIndex];
+    const topHorse = predictHorse(race.horses);
+    const rows = document.querySelectorAll(`#races .race:nth-child(${raceIndex+1}) table tr`);
+    rows.forEach(row => row.classList.remove("highlight"));
+    for (let i = 1; i < rows.length; i++) {
+      if (rows[i].cells[0].innerText === topHorse.name) {
+        rows[i].classList.add("highlight");
+      }
+    }
+    document.getElementById(`prediction-${raceIndex}`).innerText = 
+      `Top Recommended Horse: ${topHorse.name} (Score: ${topHorse.score.toFixed(2)})`;
+  }
+
+  function predictAllRaces() {
+    races.forEach((_, i) => showPrediction(i));
+  }
+
+  renderRaces();
+</script>
+
+</body>
+</html>
